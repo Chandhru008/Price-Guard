@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="PriceGuard — Smart price tracking and comparison across Amazon, Flipkart, Croma & more. Find the best deals, track price history, and get buy recommendations.">
+  <meta name="keywords" content="price tracker, price comparison, Amazon, Flipkart, best deals, price history, price drop alert">
+  <meta name="author" content="PriceGuard">
+  <meta name="theme-color" content="#06080f">
+  <title>PriceGuard — Smart Price Tracker & Comparison</title>
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/chat.css">
+</head>
+<body>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-content">
+      <div class="loading-logo-pulse">
+        <span>🛡️</span>
+      </div>
+      <div class="loading-text">Scanning the best prices for you...</div>
+      <div class="loading-progress-bar">
+        <div class="loading-progress-fill"></div>
+      </div>
+      <div class="loading-steps">
+        <div class="loading-step">
+          <span class="step-icon">○</span>
+          <span class="step-text">Analyzing product URL...</span>
+        </div>
+        <div class="loading-step">
+          <span class="step-icon">○</span>
+          <span class="step-text">Fetching prices from Amazon...</span>
+        </div>
+        <div class="loading-step">
+          <span class="step-icon">○</span>
+          <span class="step-text">Scanning Flipkart, Croma & more...</span>
+        </div>
+        <div class="loading-step">
+          <span class="step-icon">○</span>
+          <span class="step-text">Analyzing price history...</span>
+        </div>
+        <div class="loading-step">
+          <span class="step-icon">○</span>
+          <span class="step-text">Generating AI insights...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <div class="nav-brand">
+        <div class="logo-icon">🛡️</div>
+        <span>Price<span class="text-gradient">Guard</span></span>
+      </div>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#" class="active" onclick="App.showHero(); return false;">Home</a></li>
+        <li><a href="#popularSection" onclick="document.getElementById('popularSection')?.scrollIntoView({behavior:'smooth'}); return false;">Products</a></li>
+        <li><a href="#trackedSection" onclick="document.getElementById('trackedSection')?.scrollIntoView({behavior:'smooth'}); return false;">Tracked</a></li>
+      </ul>
+
+      <div class="nav-actions" id="userNavSection">
+        <!-- Unauthenticated -->
+        <a href="auth.html" class="nav-login-btn" id="navLoginBtn">
+          <span>👤</span> Login / Sign Up
+        </a>
+
+        <!-- Authenticated -->
+        <div class="user-menu hidden" id="userMenu">
+          <div class="user-menu-trigger" onclick="document.getElementById('userDropdown').classList.toggle('active')">
+            <div class="user-avatar" id="navUserAvatar">U</div>
+            <span class="user-name" id="navUserName">User</span>
+            <span style="font-size: 0.7rem; color: var(--text-tertiary);">▼</span>
+          </div>
+          
+          <div class="user-dropdown" id="userDropdown">
+            <div class="user-dropdown-header">
+              <div class="user-dropdown-name" id="dropUserName">User Name</div>
+              <div class="user-dropdown-email" id="dropUserEmail">user@example.com</div>
+            </div>
+            <button class="user-dropdown-item" onclick="document.getElementById('trackedSection')?.scrollIntoView({behavior:'smooth'})">
+              <span>📌</span> My Tracked Products
+            </button>
+            <button class="user-dropdown-item danger" onclick="App.logout()">
+              <span>🚪</span> Logout
+            </button>
+          </div>
+        </div>
+
+        <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============== HERO SECTION ============== -->
+  <section class="hero flash-hero" id="heroSection">
+    
+    <!-- Animated gradient mesh -->
+    <div class="hero-mesh">
+      <div class="mesh-orb mesh-orb-1"></div>
+      <div class="mesh-orb mesh-orb-2"></div>
+      <div class="mesh-orb mesh-orb-3"></div>
+    </div>
+    
+    <!-- Subtle grid overlay -->
+    <div class="hero-grid-overlay"></div>
+    
+    <div class="hero-inner">
+      <div class="hero-badge-pill animate-fade-up">
+        <span class="badge-pulse"></span>
+        <span>AI-Powered Price Intelligence</span>
+      </div>
+
+      <h1 class="hero-title animate-fade-up delay-100">
+        We analyze thousands of prices so <span class="hero-title-gradient">you don't have to</span>
+      </h1>
+
+      <p class="hero-subtitle animate-fade-up delay-200">
+        PriceGuard instantly scrapes Amazon, Flipkart, Croma, Reliance Digital & more — delivering the best deal in seconds with AI-powered insights.
+      </p>
+
+      <div class="hero-search-wrapper animate-fade-up delay-300">
+        <div class="hero-search-bar" id="heroSearchBar">
+          <svg class="hero-search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="searchInput" placeholder="Search any product or paste a URL..." autocomplete="off">
+          <button class="hero-search-btn" id="searchBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+        <div class="search-suggestions" id="searchSuggestions"></div>
+      </div>
+
+      <div class="hero-stats animate-fade-up delay-400">
+        <div class="hero-stat-item">
+          <div class="stat-number">7+</div>
+          <div class="stat-label">Platforms Scanned</div>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div class="hero-stat-item">
+          <div class="stat-number"><0.5s</div>
+          <div class="stat-label">Live Scraping</div>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div class="hero-stat-item">
+          <div class="stat-number">AI</div>
+          <div class="stat-label">Price Prediction</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== TOP RESEARCHED PRODUCTS ============== -->
+  <section class="section flash-white-section" id="topResearchedSection" style="background-color: #ffffff; color: #1a1a1a; padding: 60px 20px;">
+    <div class="container" style="max-width:1100px; margin:0 auto; overflow: hidden;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px;">
+        <div>
+          <h2 style="font-family:serif; font-size:2rem; font-weight:600; margin-bottom:8px; color:#1a1a1a;">Top Researched Products</h2>
+          <p style="color:#7a7a7a; font-size:0.95rem;">Most searched products by our users</p>
+        </div>
+        <button style="border:1px solid #e0e0e0; background:#f9f9f9; border-radius:50%; width:40px; height:40px; cursor:pointer; color:#1a1a1a; font-weight:bold; font-size:1.1rem; display:flex; align-items:center; justify-content:center;">&gt;</button>
+      </div>
+
+      <div class="flash-card-grid animate-fade-up delay-200" style="display:grid; grid-template-columns: repeat(3, 1fr); gap:20px;">
+        <!-- Card 1 -->
+        <a href="#" onclick="document.getElementById('searchInput').value='Dot & Key Tinted'; document.getElementById('searchBtn').click(); return false;" class="flash-card animate-fade-up delay-200" style="text-decoration:none; border:1px solid #f0f0f0; border-radius:12px; padding:20px; background-color:white; box-shadow:0 4px 12px rgba(0,0,0,0.02); display:block; transition: box-shadow 0.2s, transform 0.2s;" onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,0.08)'; this.style.transform='translateY(-2px)'" onmouseout="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.02)'; this.style.transform='none'">
+          <div style="font-size:0.8rem; color:#ef4444; margin-bottom:12px; font-weight:600; display:inline-flex; align-items:center; gap:4px; background:#fef2f2; padding:4px 8px; border-radius:4px;">✨ Lowest Price Alert</div>
+          <div style="text-align:center; height:160px; display:flex; align-items:center; justify-content:center;">
+             <img src="img/dot_and_key.png" style="max-height:140px; object-fit:contain;" alt="Dot & Key">
+          </div>
+          <div style="font-size:1rem; font-weight:500; height:48px; margin-top:16px; overflow:hidden; color:#1a1a1a; line-height:1.4;">Dot & Key Caramel Strawberry Dew Tinted...</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
+            <div style="font-weight:600; font-size:1.05rem; color:#1a1a1a;">₹483</div>
+            <div style="background:#dcfce7; color:#166534; padding:4px 10px; border-radius:6px; font-size:0.85rem; font-weight:600;">Best Deal</div>
+          </div>
+        </a>
+
+        <!-- Card 2 -->
+        <a href="#" onclick="document.getElementById('searchInput').value='Samsung Galaxy Tab S10 FE 5G'; document.getElementById('searchBtn').click(); return false;" class="flash-card animate-fade-up delay-300" style="text-decoration:none; border:1px solid #f0f0f0; border-radius:12px; padding:20px; background-color:white; box-shadow:0 4px 12px rgba(0,0,0,0.02); display:block; transition: box-shadow 0.2s, transform 0.2s;" onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,0.08)'; this.style.transform='translateY(-2px)'" onmouseout="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.02)'; this.style.transform='none'">
+          <div style="font-size:0.8rem; color:#3b82f6; margin-bottom:12px; font-weight:600; display:inline-flex; align-items:center; gap:4px; background:#eff6ff; padding:4px 8px; border-radius:4px;">⬇️ Price Dropped</div>
+          <div style="text-align:center; height:160px; display:flex; align-items:center; justify-content:center;">
+             <img src="img/samsung_tab.png" style="max-height:140px; object-fit:contain;" alt="Samsung">
+          </div>
+          <div style="font-size:1rem; font-weight:500; height:48px; margin-top:16px; overflow:hidden; color:#1a1a1a; line-height:1.4;">Samsung Galaxy Tab S10 FE 5G</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
+            <div style="font-weight:600; font-size:1.05rem; color:#1a1a1a;">₹43,999</div>
+            <div style="background:#f3f4f6; color:#4b5563; padding:4px 10px; border-radius:6px; font-size:0.85rem; font-weight:600;">Trending</div>
+          </div>
+        </a>
+
+        <!-- Card 3 -->
+        <a href="#" onclick="document.getElementById('searchInput').value='Apple iPhone 15 (128 GB)'; document.getElementById('searchBtn').click(); return false;" class="flash-card animate-fade-up delay-400" style="text-decoration:none; border:1px solid #f0f0f0; border-radius:12px; padding:20px; background-color:white; box-shadow:0 4px 12px rgba(0,0,0,0.02); display:block; transition: box-shadow 0.2s, transform 0.2s;" onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,0.08)'; this.style.transform='translateY(-2px)'" onmouseout="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.02)'; this.style.transform='none'">
+          <div style="font-size:0.8rem; color:#8b5cf6; margin-bottom:12px; font-weight:600; display:inline-flex; align-items:center; gap:4px; background:#f5f3ff; padding:4px 8px; border-radius:4px;">⏱️ Limited Time Deal</div>
+          <div style="text-align:center; height:160px; display:flex; align-items:center; justify-content:center;">
+             <img src="img/iphone_15.png" style="max-height:140px; object-fit:contain;" alt="Apple">
+          </div>
+          <div style="font-size:1rem; font-weight:500; height:48px; margin-top:16px; overflow:hidden; color:#1a1a1a; line-height:1.4;">Apple iPhone 15 (128 GB)</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
+            <div style="font-weight:600; font-size:1.05rem; color:#1a1a1a;">₹65,900</div>
+            <div style="background:#f3f4f6; color:#4b5563; padding:4px 10px; border-radius:6px; font-size:0.85rem; font-weight:600;">Popular</div>
+          </div>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== TOP CATEGORIES ============== -->
+  <section class="section flash-beige-section" id="topBeautySection" style="background-color: #f8fafc; padding: 80px 20px;">
+    <div class="container" style="max-width:900px; margin:0 auto; text-align:center;">
+      
+      <div style="display:flex; align-items:center; justify-content:center; margin-bottom: 50px; gap:20px;">
+        <h2 style="font-family:serif; font-size:2.4rem; font-weight:600; color:#1e293b; letter-spacing:0.5px;">Explore Top Categories</h2>
+      </div>
+
+      <div class="beauty-grid animate-fade-up delay-200" style="display:grid; grid-template-columns: repeat(3, 1fr); gap:0; background:white; padding:0; border-radius:12px; box-shadow: 0 4px 24px rgba(0,0,0,0.04); overflow:hidden; border: 1px solid #e2e8f0;">
+        
+        <!-- Grid Item 1 -->
+        <a href="#" onclick="document.getElementById('searchInput').value='Conditioners'; document.getElementById('searchBtn').click(); return false;" class="color-grid-item" style="padding:40px 20px; text-align:center; text-decoration:none; display:block; border-right: 1px dashed #eaeaea; border-bottom: 1px dashed #eaeaea; transition: background 0.2s;" onmouseover="this.style.background='#f0f4f8'" onmouseout="this.style.background='white'">
+          <div class="color-grid-icon" style="width:72px; height:72px; background:#e0e7ff; border-radius:50%; margin:0 auto 16px; display:flex; align-items:center; justify-content:center;">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10h8v8H8z"/><path d="M12 10V6"/><path d="M10 6h4"/></svg>
+          </div>
+          <div style="font-weight:600; font-size:1.05rem; color:#1a1a1a;">Conditioners</div>
+          <div style="font-size:0.85rem; color:#9ca3af; margin-top:6px; font-weight:500;">View Top Deals →</div>
+        </a>
+
+        <!-- Grid Item 2 -->
+        <a href="#" onclick="document.getElementById('searchInput').value='Face Moisturizers'; document.getElementById('searchBtn').click(); return false;" class="color-grid-item" style="padding:40px 20px; text-align:center; text-decoration:none; display:block; border-right: 1px dashed #eaeaea; border-bottom: 1px dashed #eaeaea; transition: background 0.2s;" onmouseover="this.style.background='#f0f4f8'" onmouseout="this.style.background='white'">
+          <div class="color-grid-icon" style="width:72px; height:72px; background:#e0e7ff; border-radius:50%; margin:0 auto 16px; display:flex; align-items:center; justify-content:center;">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10h12v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-8z"/><path d="M6 10c0-2 2-4 6-4s6 2 6 4"/></svg>
+          </div>
+          <div style="font-weight:600; font-size:1.05rem; color:#1a1a1a;">Face Moisturizers</div>
+          <div style="font-size:0.85rem; color:#9ca3af; margin-top:6px; font-weight:500;">View Top Deals →</div>
+        </a>
+
+        <!-- Grid Item 3 -->
+        <a href="#" onclick="document.getElementById('searchInput').value='Face Serums'; document.getElementById('searchBtn').click(); return false;" class="color-grid-item" style="padding:40px 20px; text-align:center; text-decoration:none; display:block; border-bottom: 1px dashed #eaeaea; transition: background 0.2s;" onmouseover="this.style.background='#f0f4f8'" onmouseout="this.style.background='white'">
+          <div class="color-grid-icon" style="width:72px; height:72px; background:#e0e7ff; border-radius:50%; margin:0 auto 16px; display:flex; align-items:center; justify-content:center;">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12h6v8H9z"/><path d="M12 12V8"/><path d="M11 8h2"/><path d="M12 8l-2-4h4z"/></svg>
+          </div>
+          <div style="font-weight:600; font-size:1.05rem; color:#1a1a1a;">Face Serums</div>
+          <div style="font-size:0.85rem; color:#9ca3af; margin-top:6px; font-weight:500;">View Top Deals →</div>
+        </a>
+
+        <!-- Grid Item 4 -->
+        <a href="#" onclick="document.getElementById('searchInput').value='Face Wash'; document.getElementById('searchBtn').click(); return false;" class="color-grid-item" style="padding:40px 20px; text-align:center; text-decoration:none; display:block; border-right: 1px dashed #eaeaea; border-bottom: 1px dashed #eaeaea; transition: background 0.2s;" onmouseover="this.style.background='#f0f4f8'" onmouseout="this.style.background='white'">
+          <div class="color-grid-icon" style="width:72px; height:72px; background:#e0e7ff; border-radius:50%; margin:0 auto 16px; display:flex; align-items:center; justify-content:center;">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="6" width="8" height="12" rx="2"/><path d="M10 6V4h4v2"/><path d="M9 14h6"/></svg>
+          </div>
+          <div style="font-weight:600; font-size:1.05rem; color:#1a1a1a;">Face Wash</div>
+          <div style="font-size:0.85rem; color:#9ca3af; margin-top:6px; font-weight:500;">View Top Deals →</div>
+        </a>
+
+        <!-- Grid Item 5 -->
+        <a href="#" onclick="document.getElementById('searchInput').value='Shampoos'; document.getElementById('searchBtn').click(); return false;" class="color-grid-item" style="padding:40px 20px; text-align:center; text-decoration:none; display:block; border-right: 1px dashed #eaeaea; border-bottom: 1px dashed #eaeaea; transition: background 0.2s;" onmouseover="this.style.background='#f0f4f8'" onmouseout="this.style.background='white'">
+          <div class="color-grid-icon" style="width:72px; height:72px; background:#e0e7ff; border-radius:50%; margin:0 auto 16px; display:flex; align-items:center; justify-content:center;">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h8v12H8z"/><path d="M12 8V4"/><path d="M10 4h4"/></svg>
+          </div>
+          <div style="font-weight:600; font-size:1.05rem; color:#1a1a1a;">Shampoos</div>
+          <div style="font-size:0.85rem; color:#9ca3af; margin-top:6px; font-weight:500;">View Top Deals →</div>
+        </a>
+
+        <!-- Grid Item 6 -->
+        <a href="#" onclick="document.getElementById('searchInput').value='Sunscreens'; document.getElementById('searchBtn').click(); return false;" class="color-grid-item" style="padding:40px 20px; text-align:center; text-decoration:none; display:block; border-bottom: 1px dashed #eaeaea; transition: background 0.2s;" onmouseover="this.style.background='#f0f4f8'" onmouseout="this.style.background='white'">
+          <div class="color-grid-icon" style="width:72px; height:72px; background:#e0e7ff; border-radius:50%; margin:0 auto 16px; display:flex; align-items:center; justify-content:center;">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><path d="M8 12c0 2.2 1.8 4 4 4s4-1.8 4-4"/></svg>
+          </div>
+          <div style="font-weight:600; font-size:1.05rem; color:#1a1a1a;">Sunscreens</div>
+          <div style="font-size:0.85rem; color:#9ca3af; margin-top:6px; font-weight:500;">View Top Deals →</div>
+        </a>
+
+        <!-- Grid Item 7 -->
+        <a href="#" onclick="document.getElementById('searchInput').value='Colognes'; document.getElementById('searchBtn').click(); return false;" class="color-grid-item" style="padding:40px 20px; text-align:center; text-decoration:none; display:block; border-right: 1px dashed #eaeaea; transition: background 0.2s;" onmouseover="this.style.background='#f0f4f8'" onmouseout="this.style.background='white'">
+          <div class="color-grid-icon" style="width:72px; height:72px; background:#e0e7ff; border-radius:50%; margin:0 auto 16px; display:flex; align-items:center; justify-content:center;">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="10" width="8" height="10" rx="1"/><path d="M10 10V6h4v4"/><path d="M12 6V4"/><circle cx="12" cy="15" r="1.5"/></svg>
+          </div>
+          <div style="font-weight:600; font-size:1.05rem; color:#1a1a1a;">Colognes</div>
+          <div style="font-size:0.85rem; color:#9ca3af; margin-top:6px; font-weight:500;">View Top Deals →</div>
+        </a>
+
+        <!-- Grid Item 8 -->
+        <a href="#" onclick="document.getElementById('searchInput').value='Electric Trimmers'; document.getElementById('searchBtn').click(); return false;" class="color-grid-item" style="padding:40px 20px; text-align:center; text-decoration:none; display:block; border-right: 1px dashed #eaeaea; transition: background 0.2s;" onmouseover="this.style.background='#f0f4f8'" onmouseout="this.style.background='white'">
+          <div class="color-grid-icon" style="width:72px; height:72px; background:#e0e7ff; border-radius:50%; margin:0 auto 16px; display:flex; align-items:center; justify-content:center;">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4h4v4h-4z"/><path d="M10 8h4v10a2 2 0 0 1-4 0V8z"/><path d="M12 12v3"/></svg>
+          </div>
+          <div style="font-weight:600; font-size:1.05rem; color:#1a1a1a;">Electric Trimmers</div>
+          <div style="font-size:0.85rem; color:#9ca3af; margin-top:6px; font-weight:500;">View Top Deals →</div>
+        </a>
+
+        <!-- Grid Item 9 -->
+        <a href="#" onclick="document.getElementById('searchInput').value='Sheet Masks'; document.getElementById('searchBtn').click(); return false;" class="color-grid-item" style="padding:40px 20px; text-align:center; text-decoration:none; display:block; transition: background 0.2s;" onmouseover="this.style.background='#f0f4f8'" onmouseout="this.style.background='white'">
+          <div class="color-grid-icon" style="width:72px; height:72px; background:#e0e7ff; border-radius:50%; margin:0 auto 16px; display:flex; align-items:center; justify-content:center;">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6h10v10a5 5 0 0 1-10 0V6z"/><path d="M9 10v2"/><path d="M15 10v2"/></svg>
+          </div>
+          <div style="font-weight:600; font-size:1.05rem; color:#1a1a1a;">Sheet Masks</div>
+          <div style="font-size:0.85rem; color:#9ca3af; margin-top:6px; font-weight:500;">View Top Deals →</div>
+        </a>
+
+      </div>
+
+      <button style="margin-top: 40px; background: #0f172a; color: white; border: none; padding: 14px 40px; border-radius: 8px; font-weight: 500; cursor: pointer; font-size: 1rem; display:inline-flex; align-items:center; gap:8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); transition: background 0.2s;" onmouseover="this.style.background='#334155'" onmouseout="this.style.background='#0f172a'">
+        View Complete Catalog <span>&gt;</span>
+      </button>
+
+    </div>
+  </section>
+
+
+  <!-- ============== PRODUCT ANALYSIS SECTION ============== -->
+  <section class="product-section hidden" id="productSection">
+    <div class="container">
+
+      <!-- Product Header -->
+      <div class="product-header" id="productHeader">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Price Comparison -->
+      <div class="comparison-section animate-on-scroll">
+        <div class="section-header">
+          <h2 class="section-title">
+            <span class="icon">💰</span> Price Comparison
+          </h2>
+        </div>
+        <div class="comparison-grid" id="comparisonGrid">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- All Scraped Results -->
+      <div class="products-grid-section animate-on-scroll" style="padding-top:0;">
+        <div class="section-header">
+          <h2 class="section-title">
+            <span class="icon">🔍</span> All Results Found
+          </h2>
+        </div>
+        <div class="products-grid" id="allProductsGrid">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Historical Price Chart -->
+      <div class="chart-section animate-on-scroll" style="margin-bottom: 60px;">
+        <div class="section-header">
+          <h2 class="section-title">
+            <span class="icon">📈</span> 30-Day Price Trend
+          </h2>
+        </div>
+        <div class="chart-container" style="background:var(--bg-card); border-radius:12px; padding:24px; box-shadow:0 4px 12px rgba(0,0,0,0.05); border:1px solid #e2e8f0; margin-top:20px;">
+          <div id="chartLegend" style="display:flex; justify-content:center; gap:20px; margin-bottom:20px;"></div>
+          <div style="position:relative; height:350px;">
+            <canvas id="priceHistoryChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analysis Panel -->
+      <div class="analysis-section animate-on-scroll">
+        <div class="section-header">
+          <h2 class="section-title">
+            <span class="icon">🧠</span> AI Price Analysis
+          </h2>
+        </div>
+        <div class="analysis-grid" id="analysisGrid">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Price Alert -->
+      <div class="alert-section animate-on-scroll">
+        <div class="section-header">
+          <h2 class="section-title">
+            <span class="icon">🔔</span> Set Price Alert
+          </h2>
+        </div>
+        <div class="alert-card">
+          <div class="alert-icon">🔔</div>
+          <div class="alert-content">
+            <div class="alert-title">Get notified when the price drops</div>
+            <div class="alert-desc">We'll send you an alert when the product reaches your target price.</div>
+            <div class="alert-form">
+              <input 
+                type="text" 
+                class="alert-input" 
+                id="alertPriceInput" 
+                placeholder="Enter target price"
+              >
+              <button class="btn btn-primary" id="alertBtn">
+                <span>🔔</span> Set Alert
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============== HOW IT WORKS ============== -->
+  <section class="how-it-works-section" id="popularSection">
+    <div class="container">
+      <div class="section-header" style="justify-content:center; text-align:center; flex-direction:column; gap:8px; margin-bottom:48px;">
+        <p style="color:#3b82f6; font-weight:700; font-size:0.85rem; text-transform:uppercase; letter-spacing:2px;">How It Works</p>
+        <h2 style="font-size:2.2rem; font-weight:700; color:white; line-height:1.2;">Find the Best Deal in <span style="background:linear-gradient(135deg,#60a5fa,#a78bfa); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">3 Simple Steps</span></h2>
+      </div>
+      <div class="how-steps-grid">
+        <div class="how-step-card animate-fade-up delay-100">
+          <div class="how-step-number">01</div>
+          <div class="how-step-icon">🔍</div>
+          <h3 class="how-step-title">Search Any Product</h3>
+          <p class="how-step-desc">Just type a product name or paste a URL from any e-commerce site. Our engine understands exactly what you need.</p>
+        </div>
+        <div class="how-step-card animate-fade-up delay-200">
+          <div class="how-step-number">02</div>
+          <div class="how-step-icon">⚡</div>
+          <h3 class="how-step-title">Real-Time Scraping</h3>
+          <p class="how-step-desc">We scan Amazon, Flipkart, Croma, Reliance Digital, Vijay Sales & more simultaneously in under a second.</p>
+        </div>
+        <div class="how-step-card animate-fade-up delay-300">
+          <div class="how-step-number">03</div>
+          <div class="how-step-icon">🧠</div>
+          <h3 class="how-step-title">AI-Powered Insights</h3>
+          <p class="how-step-desc">Get price predictions, deal scores, 30-day price history & smart recommendations. Buy with confidence.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== TRACKED PRODUCTS ============== -->
+  <section class="products-grid-section hidden" id="trackedSection">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">
+          <span class="icon">📌</span> Your Tracked Products
+        </h2>
+      </div>
+      <div class="products-grid" id="trackedGrid">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== FOOTER ============== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="footer-logo">🛡️ <span>Price<strong>Guard</strong></span></div>
+          <p class="footer-tagline">India's smartest price comparison engine. Powered by AI.</p>
+        </div>
+        <div class="footer-link-group">
+          <h4>Product</h4>
+          <a href="#">Price Tracker</a>
+          <a href="#">Compare Prices</a>
+          <a href="#">Price Alerts</a>
+        </div>
+        <div class="footer-link-group">
+          <h4>Platforms</h4>
+          <a href="#">Amazon</a>
+          <a href="#">Flipkart</a>
+          <a href="#">Croma</a>
+        </div>
+        <div class="footer-link-group">
+          <h4>Legal</h4>
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+          <a href="#">Contact Us</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copyright">© 2026 PriceGuard. Built with ❤️ for smarter shopping.</div>
+        <div class="footer-social">
+          <a href="#" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg></a>
+          <a href="#" aria-label="Twitter"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== CHATBOT WIDGET ==================== -->
+  <button class="chat-widget-btn" id="chatBtn">
+    <span class="icon-open">✨</span>
+    <span class="icon-close">✕</span>
+  </button>
+
+  <div class="chat-window" id="chatWindow">
+    <div class="chat-header">
+      <div class="chat-header-icon">✨</div>
+      <div>
+        <h3 class="chat-header-title">PriceGuard Assistant</h3>
+        <p class="chat-header-subtitle">Powered by Gemini AI</p>
+      </div>
+    </div>
+    
+    <div class="chat-body" id="chatBody">
+      <!-- Chat Typying Indicator -->
+      <div class="chat-typing" id="chatTyping">
+        <span class="typing-dot"></span>
+        <span class="typing-dot"></span>
+        <span class="typing-dot"></span>
+      </div>
+    </div>
+
+    <div class="chat-footer">
+      <div class="chat-input-wrapper">
+        <input type="text" id="chatInput" class="chat-input" placeholder="Ask about products...">
+        <button class="chat-send-btn" id="chatSendBtn">➤</button>
+      </div>
+    </div>
+  </div>
+  <!-- ======================================================== -->
+
+  <!-- Marked.js for Markdown parsing in chat -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <!-- Scripts -->
+  <script src="js/charts.js"></script>
+  <script src="js/priceAnalyzer.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/chat.js"></script>
+
+</body>
+</html>

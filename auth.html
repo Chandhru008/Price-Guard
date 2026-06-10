@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Login or Sign Up for PriceGuard — Track prices, set alerts, and never overpay.">
+  <title>PriceGuard — Login / Sign Up</title>
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body>
+
+  <!-- Animated Background -->
+  <div class="bg-animated">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Auth Page -->
+  <section class="auth-page">
+    <div class="auth-container">
+
+      <!-- Back to Home -->
+      <a href="index.html" class="auth-back">← Back to PriceGuard</a>
+
+      <div class="auth-card">
+
+        <!-- Header -->
+        <div class="auth-header">
+          <a href="index.html" class="auth-logo">
+            <div class="logo-icon">🛡️</div>
+            <span>Price<span class="text-gradient">Guard</span></span>
+          </a>
+          <p class="auth-subtitle">Track prices, save money, shop smarter</p>
+        </div>
+
+        <!-- Error Banner -->
+        <div class="auth-error-banner" id="authErrorBanner">
+          <span>⚠️</span>
+          <span id="authErrorText"></span>
+        </div>
+
+        <!-- Success Banner -->
+        <div class="auth-success-banner" id="authSuccessBanner">
+          <span>✅</span>
+          <span id="authSuccessText"></span>
+        </div>
+
+        <!-- Tabs -->
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="loginTab" onclick="AuthPage.switchTab('login')">Login</button>
+          <button class="auth-tab" id="signupTab" onclick="AuthPage.switchTab('signup')">Sign Up</button>
+        </div>
+
+        <!-- Login Form -->
+        <form class="auth-form active" id="loginForm" onsubmit="AuthPage.handleLogin(event)">
+          <div class="form-group">
+            <label class="form-label" for="loginEmail">
+              <span class="label-icon">✉️</span> Email
+            </label>
+            <input 
+              type="email" 
+              class="form-input" 
+              id="loginEmail" 
+              placeholder="you@example.com"
+              required
+              autocomplete="email"
+            >
+            <div class="form-error" id="loginEmailError">⚠ Please enter a valid email</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="loginPassword">
+              <span class="label-icon">🔒</span> Password
+            </label>
+            <div class="password-wrapper">
+              <input 
+                type="password" 
+                class="form-input" 
+                id="loginPassword" 
+                placeholder="Enter your password"
+                required
+                minlength="6"
+                autocomplete="current-password"
+              >
+              <button type="button" class="password-toggle" onclick="AuthPage.togglePassword('loginPassword', this)">👁️</button>
+            </div>
+            <div class="form-error" id="loginPasswordError">⚠ Password must be at least 6 characters</div>
+          </div>
+
+          <button type="submit" class="auth-submit" id="loginSubmit">
+            <div class="spinner"></div>
+            <span class="btn-text">Login</span>
+          </button>
+        </form>
+
+        <!-- Signup Form -->
+        <form class="auth-form" id="signupForm" onsubmit="AuthPage.handleSignup(event)">
+          <div class="form-group">
+            <label class="form-label" for="signupName">
+              <span class="label-icon">👤</span> Full Name
+            </label>
+            <input 
+              type="text" 
+              class="form-input" 
+              id="signupName" 
+              placeholder="John Doe"
+              required
+              minlength="2"
+              autocomplete="name"
+            >
+            <div class="form-error" id="signupNameError">⚠ Name must be at least 2 characters</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="signupEmail">
+              <span class="label-icon">✉️</span> Email
+            </label>
+            <input 
+              type="email" 
+              class="form-input" 
+              id="signupEmail" 
+              placeholder="you@example.com"
+              required
+              autocomplete="email"
+            >
+            <div class="form-error" id="signupEmailError">⚠ Please enter a valid email</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="signupPassword">
+              <span class="label-icon">🔒</span> Password
+            </label>
+            <div class="password-wrapper">
+              <input 
+                type="password" 
+                class="form-input" 
+                id="signupPassword" 
+                placeholder="Minimum 6 characters"
+                required
+                minlength="6"
+                autocomplete="new-password"
+              >
+              <button type="button" class="password-toggle" onclick="AuthPage.togglePassword('signupPassword', this)">👁️</button>
+            </div>
+            <div class="form-error" id="signupPasswordError">⚠ Password must be at least 6 characters</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="signupConfirm">
+              <span class="label-icon">🔒</span> Confirm Password
+            </label>
+            <div class="password-wrapper">
+              <input 
+                type="password" 
+                class="form-input" 
+                id="signupConfirm" 
+                placeholder="Re-enter password"
+                required
+                minlength="6"
+                autocomplete="new-password"
+              >
+            </div>
+            <div class="form-error" id="signupConfirmError">⚠ Passwords do not match</div>
+          </div>
+
+          <button type="submit" class="auth-submit" id="signupSubmit">
+            <div class="spinner"></div>
+            <span class="btn-text">Create Account</span>
+          </button>
+        </form>
+
+        <!-- Footer -->
+        <div class="auth-footer" id="authFooterLogin">
+          Don't have an account? <a onclick="AuthPage.switchTab('signup')">Sign Up</a>
+        </div>
+        <div class="auth-footer" id="authFooterSignup" style="display:none;">
+          Already have an account? <a onclick="AuthPage.switchTab('login')">Login</a>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <script src="js/auth.js"></script>
+</body>
+</html>

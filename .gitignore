@@ -1,0 +1,10 @@
+.env
+node_modules/
+client/node_modules/
+priceguard.db
+priceguard.db-wal
+priceguard.db-shm
+Price-Guard-main/
+__pycache__/
+*.pyc
+*.log
